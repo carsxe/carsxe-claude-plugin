@@ -10,7 +10,7 @@ Markdown-based Claude Code plugin. No build step. Files are command/skill defini
 .claude-plugin/marketplace.json   # Marketplace metadata
 carsxe/
   .claude-plugin/plugin.json      # Plugin manifest
-  commands/                       # 17 explicit slash commands (*.md)
+  commands/                       # 16 explicit slash commands (*.md)
   skills/                         # 15 auto-invoked skills (*/SKILL.md)
 ```
 
@@ -52,7 +52,6 @@ carsxe/
 | plateocr | `/platerecognition` | POST (JSON body) |
 | ymm | `/v1/ymm` | GET |
 | ymm-options | `/v1/ymm-options` | GET |
-| ownership | `/v1/ownership/vin\|person\|address\|zip` | GET |
 | obd | `/obdcodesdecoder` | GET |
 
 ## Versioning

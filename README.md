@@ -2,7 +2,7 @@
 
 # CarsXE Plugin for Claude Code
 
-Access the full suite of [CarsXE](https://carsxe.com) vehicle data APIs directly from Claude Code — decode VINs, look up license plates, get market values, check history, recalls (VIN, YMM, or batch), YMM options, ownership, liens, OBD codes, and more.
+Access the full suite of [CarsXE](https://carsxe.com) vehicle data APIs directly from Claude Code — decode VINs, look up license plates, get market values, check history, recalls (VIN, YMM, or batch), YMM options, liens, OBD codes, and more.
 
 ## Features
 
@@ -23,7 +23,6 @@ Access the full suite of [CarsXE](https://carsxe.com) vehicle data APIs directly
 | `/carsxe:plateocr <IMAGE_URL>`             | Extract license plate from a photo (POST) ([Vehicle Plate Decoder](https://carsxe.com/vehicle-plate-decoder)) |
 | `/carsxe:ymm <YEAR> <MAKE> <MODEL> [TRIM]` | Look up vehicle by Year/Make/Model        |
 | `/carsxe:ymm-options [YEAR] [MAKE] [MODEL]` | List year/make/model/trim/variant options |
-| `/carsxe:ownership <TYPE> ...`             | Owner & resident lookup (Enterprise)      |
 | `/carsxe:obd <CODE>`                       | Decode an OBD diagnostic trouble code     |
 
 All commands also have corresponding **skills** that Claude auto-invokes based on context — no need to type a command, just describe what you need naturally.
@@ -150,15 +149,6 @@ Optional params: state (e.g. `CA`), mileage, condition (`excellent` | `clean` | 
 /carsxe:ymm-options dimension=variants year=2025 make=Lexus
 ```
 
-**Look up registered owners (Enterprise):**
-
-```
-/carsxe:ownership vin 1FT8X3BT0BEA61538
-/carsxe:ownership person John Sample "123 Example St" 90210
-/carsxe:ownership address "123 Example St" 90210
-/carsxe:ownership zip 90210 gender=F min_age=45
-```
-
 **Decode an OBD code:**
 
 ```
@@ -174,7 +164,6 @@ Skills are automatically triggered by Claude based on the conversation context. 
 - _"Any recalls on a 2023 Toyota Camry?"_ → triggers `recalls-ymm`
 - _"Check recalls for this list of VINs"_ → triggers `recalls-batch`
 - _"What Toyota models were sold in 2023?"_ → triggers `ymm-options`
-- _"Who is the registered owner of this VIN?"_ → triggers `ownership`
 - _"What does the check engine code P0300 mean?"_ → triggers `obd-decoder`
 
 ## API Documentation
