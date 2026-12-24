@@ -1,0 +1,167 @@
+name: Sync public changes to mono
+
+# Reverse sync for the mono/integrations pilot. Lives at
+# .github/workflows/sync-to-mono.yml in each public integration repo
+# (carsxe/carsxe-npm-package, carsxe/carsxe-go-package, carsxe/carsxe-swift-package,
+# carsxe/carsxe-php-package, carsxe/carsxe-claude-plugin, carsxe/carsxe-codex-plugin).
+#
+# When someone pushes to the public repo's default branch, this copies the
+# public files into carsxe/mono integrations/<name>/ on a branch
+# sync/<name>-from-public and opens (or updates) a pull request against mono
+# main. It never pushes to mono main directly.
+#
+# Loop protection: mirror commits pushed from mono contain "[skip sync]", and
+# this workflow skips those pushes. The mono -> public sync never deletes or
+# overwrites this file.
+#
+# Requires the INTEGRATIONS_SYNC_TOKEN secret in this public repo (or as a
+# carsxe org secret shared with it), with Contents and Pull requests
+# read/write on carsxe/mono.
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-to-mono-${{ github.repository }}
+  cancel-in-progress: false
+
+env:
+  MONO_REPO: carsxe/mono
+  MONO_BRANCH: main
+  SYNC_MARKER: "[skip sync]"
+  REVERSE_SYNC_WORKFLOW: ".github/workflows/sync-to-mono.yml"
+
+jobs:
+  sync-back:
+    name: Open sync PR in carsxe/mono
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Only the default branch, and never for commits mirrored from mono.
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+      && (github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip sync]'))
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check sync token
+        env:
+          SYNC_TOKEN: ${{ secrets.INTEGRATIONS_SYNC_TOKEN }}
+        run: |
+          if [ -z "${SYNC_TOKEN:-}" ]; then
+            echo "::error::Secret INTEGRATIONS_SYNC_TOKEN is not available in this repository."
+            exit 1
+          fi
+
+      - name: Work out which integration this repo mirrors
+        id: which
+        run: |
+          set -euo pipefail
+          case "$GITHUB_REPOSITORY" in
+            carsxe/carsxe-npm-package) name=node ;;
+            carsxe/carsxe-go-package) name=go ;;
+            carsxe/carsxe-swift-package) name=swift ;;
+            carsxe/carsxe-php-package) name=php ;;
+            carsxe/carsxe-claude-plugin) name=claude-plugin ;;
+            carsxe/carsxe-codex-plugin) name=codex-plugin ;;
+            *)
+              echo "::error::No mono/integrations mapping for $GITHUB_REPOSITORY."
+              exit 1
+              ;;
+          esac
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "branch=sync/$name-from-public" >> "$GITHUB_OUTPUT"
+          echo "This repo mirrors mono integrations/$name"
+
+      - name: Copy public files into mono and open or update the PR
+        env:
+          NAME: ${{ steps.which.outputs.name }}
+          SYNC_BRANCH: ${{ steps.which.outputs.branch }}
+          SYNC_TOKEN: ${{ secrets.INTEGRATIONS_SYNC_TOKEN }}
+          PUBLIC_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          auth=$(printf 'x-access-token:%s' "$SYNC_TOKEN" | base64 -w0)
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+
+          mono="$RUNNER_TEMP/mono"
+          rm -rf "$mono"
+          git clone --quiet --branch "$MONO_BRANCH" "https://github.com/$MONO_REPO.git" "$mono"
+          cd "$mono"
+          git config user.name "carsxe-sync-bot"
+          git config user.email "bot@carsxe.com"
+
+          dest="integrations/$NAME"
+          if [ ! -d "$dest" ]; then
+            echo "::error::$dest does not exist in $MONO_REPO@$MONO_BRANCH yet."
+            exit 1
+          fi
+
+          # Continue the sync branch only while its PR is still open (so review
+          # edits are kept). Otherwise start fresh from mono main, even if an old
+          # branch from a merged or closed PR is still around.
+          export GH_TOKEN="$SYNC_TOKEN"
+          existing=$(gh pr list --repo "$MONO_REPO" --head "$SYNC_BRANCH" --base "$MONO_BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ] && git ls-remote --exit-code --heads origin "$SYNC_BRANCH" >/dev/null 2>&1; then
+            git fetch --quiet origin "$SYNC_BRANCH:refs/remotes/origin/$SYNC_BRANCH"
+            git checkout --quiet -B "$SYNC_BRANCH" "origin/$SYNC_BRANCH"
+            git merge --quiet --no-edit "origin/$MONO_BRANCH" || {
+              echo "::error::$SYNC_BRANCH conflicts with $MONO_BRANCH. Resolve it on the open sync PR #$existing."
+              exit 1
+            }
+          else
+            git checkout --quiet -B "$SYNC_BRANCH" "origin/$MONO_BRANCH"
+          fi
+
+          excludes=(--exclude=.git/ --exclude="/$REVERSE_SYNC_WORKFLOW" --exclude=node_modules/ --exclude=dist/ --exclude=lib/ --exclude=coverage/)
+          if [ -f integrations/manifest.json ]; then
+            excludes=(--exclude=.git/ --exclude="/$REVERSE_SYNC_WORKFLOW")
+            while IFS= read -r p; do
+              [ -n "$p" ] && excludes+=(--exclude="$p")
+            done < <(jq -r '.exclude[]?' integrations/manifest.json)
+          fi
+
+          rsync -a --delete --itemize-changes "${excludes[@]}" "$GITHUB_WORKSPACE/" "$dest/"
+
+          git add -A -- "$dest"
+          if git diff --cached --quiet; then
+            echo "$dest already matches $GITHUB_REPOSITORY@${PUBLIC_SHA:0:7}. No commit needed."
+          else
+            git commit --quiet -m "sync($NAME): changes from $GITHUB_REPOSITORY@${PUBLIC_SHA:0:7}" \
+              -m "Source: https://github.com/$GITHUB_REPOSITORY/commit/$PUBLIC_SHA"
+          fi
+
+          if git diff --quiet "origin/$MONO_BRANCH" -- "$dest"; then
+            echo "$dest matches mono $MONO_BRANCH. No pull request needed."
+            exit 0
+          fi
+
+          git push --quiet --force-with-lease origin "HEAD:refs/heads/$SYNC_BRANCH"
+
+          if [ -n "$existing" ]; then
+            echo "Updated existing sync PR #$existing in $MONO_REPO."
+            echo "https://github.com/$MONO_REPO/pull/$existing" >> "$GITHUB_STEP_SUMMARY"
+          else
+            body="$RUNNER_TEMP/pr-body.md"
+            {
+              echo "Automated reverse sync from [$GITHUB_REPOSITORY](https://github.com/$GITHUB_REPOSITORY/commit/$PUBLIC_SHA) into $dest/."
+              echo
+              echo "- Public commit: $PUBLIC_SHA"
+              echo "- Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+              echo
+              echo "Review the diff and merge to bring these public-repo changes into mono. After merge, mono stays the source of truth and mirrors back to the public repo."
+            } > "$body"
+            url=$(gh pr create --repo "$MONO_REPO" --base "$MONO_BRANCH" --head "$SYNC_BRANCH" \
+              --title "sync($NAME): changes from $GITHUB_REPOSITORY" --body-file "$body")
+            echo "Opened sync PR: $url"
+            echo "$url" >> "$GITHUB_STEP_SUMMARY"
+          fi
