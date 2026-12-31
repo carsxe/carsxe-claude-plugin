@@ -2,7 +2,7 @@
 
 # CarsXE Plugin for Claude Code
 
-Access the full suite of [CarsXE](https://carsxe.com) vehicle data APIs directly from Claude Code — decode VINs, look up license plates, get market values, check history, recalls (VIN, YMM, or batch), YMM options, liens, OBD codes, and more.
+Access the full suite of [CarsXE](https://carsxe.com) vehicle data APIs directly from Claude Code — decode VINs, look up license plates, get market values, check history, recalls (VIN, YMM, or batch), recall campaigns, YMM options, liens, OBD codes, total cost of ownership, dimensions, collateral scores, and more.
 
 ## Features
 
@@ -24,6 +24,12 @@ Access the full suite of [CarsXE](https://carsxe.com) vehicle data APIs directly
 | `/carsxe:ymm <YEAR> <MAKE> <MODEL> [TRIM]` | Look up vehicle by Year/Make/Model        |
 | `/carsxe:ymm-options [YEAR] [MAKE] [MODEL]` | List year/make/model/trim/variant options |
 | `/carsxe:obd <CODE>`                       | Decode an OBD diagnostic trouble code     |
+| `/carsxe:tco <VIN> <ZIP> <ANNUAL_MILES> [YEARS]` | Project the total cost of ownership (25 credits) ([Vehicle TCO](https://carsxe.com/vehicle-tco)) |
+| `/carsxe:dimensions <VIN>`                 | Get measurements, parking category, and weight class. Also takes `<PLATE> <STATE>` or `<YEAR> <MAKE> <MODEL> <TRIM>` (2 credits for a VIN, 7 for a plate) |
+| `/carsxe:classify <IMAGE_URL>`             | Get the same data from a photo of a US plate (POST) (9 credits) |
+| `/carsxe:recalls-campaigns <MAKE> <CODE> [CODE...]` | Look up manufacturer recall campaign codes (5 credits, or 5 per matched code in bulk) |
+| `/carsxe:collateral-score <VIN> <MILEAGE> <ZIP> [LOAN_TERM_MONTHS]` | Assess a vehicle as loan collateral (POST) |
+| `/carsxe:collateral-score-batch <ACTION> ...` | Score up to 500 vehicles: submit / status |
 
 All commands also have corresponding **skills** that Claude auto-invokes based on context — no need to type a command, just describe what you need naturally.
 
@@ -155,6 +161,41 @@ Optional params: state (e.g. `CA`), mileage, condition (`excellent` | `clean` | 
 /carsxe:obd P0300
 ```
 
+**Project the total cost of ownership:**
+
+```
+/carsxe:tco 4T1BF1FK6HU280187 20878 12000 5
+```
+
+**Get vehicle dimensions:**
+
+```
+/carsxe:dimensions 3TMKB5FNXRM012539
+/carsxe:dimensions 7XER187 CA
+/carsxe:dimensions 2024 Toyota Tacoma SR5
+```
+
+**Classify a vehicle from a plate photo:**
+
+```
+/carsxe:classify https://example.com/us-plate.jpg
+```
+
+**Look up recall campaign codes:**
+
+```
+/carsxe:recalls-campaigns volkswagen 37M2
+/carsxe:recalls-campaigns volkswagen 24TT 37M2
+```
+
+**Score loan collateral** (available on request):
+
+```
+/carsxe:collateral-score 3TMKB5FNXRM012539 42000 20878 48
+/carsxe:collateral-score-batch submit 3TMKB5FNXRM012539,42000,20878,48 4T1BF1FK6HU280187,60000,02139
+/carsxe:collateral-score-batch status 8k2Yw1QeR4tTnVb7XcZa
+```
+
 ## Skills (Auto-invoked)
 
 Skills are automatically triggered by Claude based on the conversation context. For example:
@@ -165,6 +206,10 @@ Skills are automatically triggered by Claude based on the conversation context. 
 - _"Check recalls for this list of VINs"_ → triggers `recalls-batch`
 - _"What Toyota models were sold in 2023?"_ → triggers `ymm-options`
 - _"What does the check engine code P0300 mean?"_ → triggers `obd-decoder`
+- _"What will this car cost me to own for 5 years?"_ → triggers `vehicle-tco`
+- _"Will a 2024 Toyota Tacoma SR5 fit in my garage?"_ → triggers `vehicle-dimensions`
+- _"What is Volkswagen recall 37M2?"_ → triggers `recalls-campaigns`
+- _"Is this truck good collateral for a 48-month loan?"_ → triggers `collateral-score`
 
 ## API Documentation
 

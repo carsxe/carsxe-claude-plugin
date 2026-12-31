@@ -10,8 +10,9 @@ Markdown-based Claude Code plugin. No build step. Files are command/skill defini
 .claude-plugin/marketplace.json   # Marketplace metadata
 carsxe/
   .claude-plugin/plugin.json      # Plugin manifest
-  commands/                       # 16 explicit slash commands (*.md)
-  skills/                         # 15 auto-invoked skills (*/SKILL.md)
+  commands/                       # 22 explicit slash commands (*.md)
+  skills/                         # 21 auto-invoked skills (*/SKILL.md)
+  unreleased/                     # Not loaded by Claude Code, so users do not see it
 ```
 
 ## Adding a Command
@@ -53,6 +54,27 @@ carsxe/
 | ymm | `/v1/ymm` | GET |
 | ymm-options | `/v1/ymm-options` | GET |
 | obd | `/obdcodesdecoder` | GET |
+| tco | `/v1/vehicle/tco` | GET |
+| dimensions | `/v1/vehicle/dimensions` | GET |
+| classify | `/v1/vehicle/classify` | POST (JSON body) |
+| recalls-campaigns | `/v1/recalls-campaigns` | GET |
+| recalls-campaigns | `/v1/recalls-campaigns/bulk` | POST (JSON body) |
+| collateral-score | `/v1/vehicle/collateral-score` | POST (JSON body) |
+| collateral-score-batch | `/v1/vehicle/collateral-score/batch` | POST (JSON body), GET |
+
+## Unreleased
+
+`carsxe/unreleased/` has the VIN Watchlist command and skill. Watchlist is off in production, so its endpoints return 404. Claude Code only loads `commands/` and `skills/`, so users do not see these files.
+
+To test them before the release, move them in a local copy and load it with `claude --plugin-dir <copy>/carsxe`.
+
+To release them when Watchlist is on in production:
+1. Move `unreleased/commands/watchlist.md` to `commands/` and `unreleased/skills/vin-watchlist/` to `skills/`
+2. Remove the "Not released" comment from both files
+3. Add the command to `README.md` and to the tables in this file
+4. Remove the `gated` entries from `integrations/claude-plugin-endpoint-exceptions.json` in the mono repo
+
+Keep the confirmation step for `unregister`. It is destructive.
 
 ## Versioning
 
@@ -62,7 +84,7 @@ Version lives in two places — keep in sync:
 
 ## Testing
 
-No automated tests. Validate manually:
+In the mono repo, CI checks that every API endpoint has a command and a skill, and that every request has `key` and `source=claude_plugin`. No tests call the API. Validate manually:
 1. Install plugin locally via marketplace
 2. Run `/carsxe:auth <KEY>` to authenticate
 3. Test affected commands with real API calls

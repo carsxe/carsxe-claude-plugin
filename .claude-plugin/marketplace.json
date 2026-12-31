@@ -1,7 +1,7 @@
 {
   "name": "carsxe",
   "metadata": {
-    "description": "CarsXE vehicle data APIs for Claude Code — decode VINs, look up license plates, get market values, history, recalls (VIN, YMM, or batch), YMM options, lien and theft, OBD codes, and more."
+    "description": "CarsXE vehicle data APIs for Claude Code — decode VINs, look up license plates, get market values, history, recalls (VIN, YMM, or batch), recall campaigns, YMM options, lien and theft, OBD codes, total cost of ownership, dimensions, collateral scores, and more."
   },
   "owner": {
     "name": "CarsXE",
