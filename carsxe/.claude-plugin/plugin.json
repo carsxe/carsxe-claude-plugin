@@ -1,7 +1,7 @@
 {
   "name": "carsxe",
   "description": "CarsXE vehicle data APIs — decode VINs, look up license plates, get market values, history, recalls (VIN, YMM, or batch), recall campaigns, YMM options, lien and theft, OBD codes, total cost of ownership, dimensions, collateral scores, and more.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": {
     "name": "CarsXE",
     "email": "devops@carsxe.com"
