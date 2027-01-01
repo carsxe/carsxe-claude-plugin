@@ -12,7 +12,7 @@ Retrieve the history report for a vehicle using the VIN provided in $ARGUMENTS.
    ```
    Replace `CARSXE_API_KEY` with the value of the environment variable `CARSXE_API_KEY`.
 4. Present the history report clearly:
-   - Ownership history (number of owners, states)
+   - Title history (states)
    - Accident / damage records
    - Title status (clean, salvage, rebuilt, etc.)
    - Odometer readings over time
