@@ -18,7 +18,8 @@
       },
       "source": "./carsxe",
       "license": "MIT",
-      "homepage": "https://carsxe.com"
+      "homepage": "https://carsxe.com",
+      "category": "automotive"
     }
   ]
 }

@@ -5,16 +5,13 @@ description: Check for open safety recalls on a vehicle using the CarsXE API. Us
 
 When the user asks about recalls or safety issues:
 
-- If they have a VIN, call the CarsXE Recalls API:
-  ```
-  GET https://api.carsxe.com/v1/recalls?key={CARSXE_API_KEY}&vin={VIN}&source=claude_plugin
-  ```
-- If they have year/make/model but no VIN, use the Recalls by YMM API instead (`/v1/recalls-ymm`).
-- If they have many VINs (fleet, inventory, CSV), use the Recalls Batch API (`/v1/recalls-batch/*`).
+- If they have a VIN, call the CarsXE `get_vehicle_recalls` tool with `vin`.
+- If they have year/make/model but no VIN, use the recalls-ymm skill instead.
+- If they have many VINs (fleet, inventory, CSV), use the recalls-batch skill.
 
 1. Present recall details:
    - Total number of open recalls
    - For each recall: campaign number, component, defect description, remedy status
 2. If no recalls exist, clearly confirm the vehicle has no open recalls.
 3. Emphasize any safety-critical recalls.
-4. If the API key is missing, tell the user to set the `CARSXE_API_KEY` environment variable.
+4. If the tool is not available or reports an API key problem, tell the user to run `/plugin configure carsxe@carsxe` and save their key there. Never ask for the key in chat.

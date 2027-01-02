@@ -1,3 +1,8 @@
+---
+description: Extract a license plate number from a photo
+argument-hint: "<IMAGE_URL>"
+---
+
 # CarsXE — Plate Image Recognition
 
 Extract a license plate number from an image using the CarsXE Plate Recognition API.
@@ -9,16 +14,7 @@ Extract a license plate number from an image using the CarsXE Plate Recognition 
 
 2. If no image URL is provided, ask: "Please provide a publicly accessible image URL containing a license plate (e.g., `/carsxe:plateocr https://example.com/plate-photo.jpg`)."
 
-3. Make an HTTP **POST** request:
-   - **URL:** `https://api.carsxe.com/platerecognition?key=<CARSXE_API_KEY>&source=claude_plugin`
-   - **Headers:** `Content-Type: application/json`
-   - **Body (JSON):**
-     ```json
-     {
-       "image": "<IMAGE_URL>"
-     }
-     ```
-     Replace `<CARSXE_API_KEY>` with the value of the environment variable `CARSXE_API_KEY`.
+3. Call the CarsXE `read_license_plate_from_image` tool with `imageUrl`.
 
 4. Present the result:
    - Extracted plate number
@@ -29,4 +25,4 @@ Extract a license plate number from an image using the CarsXE Plate Recognition 
 5. Handle errors gracefully:
    - Image not readable → suggest a clearer photo with the plate visible and well-lit
    - No plate detected → suggest retrying with a straight-on angle
-   - Auth error → remind the user to set the `CARSXE_API_KEY` environment variable
+   - Auth error → tell the user to run `/plugin configure carsxe@carsxe`. Never ask for the key in chat.

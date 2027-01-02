@@ -1,3 +1,8 @@
+---
+description: Look up a vehicle from its license plate
+argument-hint: "<PLATE> <COUNTRY> [STATE]"
+---
+
 # CarsXE — License Plate Decoder
 
 Decode the license plate provided in $ARGUMENTS using the CarsXE Plate Decoder API.
@@ -7,8 +12,8 @@ Decode the license plate provided in $ARGUMENTS using the CarsXE Plate Decoder A
 1. Parse $ARGUMENTS to extract:
    - `plate` (required): the license plate number
    - `country` (required): 2-letter country code (e.g., `US`, `GB`, `DE`)
-   - `state` (optional): 2-letter US state code (e.g., `CA`) — improves accuracy for US plates
-   - `district` (optional): district or region within the country
+   - `state` (optional): state or province code (e.g., `CA`, `NSW`, `ON`). Required for Australia and Canada. Improves accuracy for US plates
+   - `district` (optional): district of the registration. Required for Pakistan plates from Khyber-Pakhtunkhwa
 
    Examples:
    - `/carsxe:plate 7XER187 US CA` → plate=7XER187, country=US, state=CA
@@ -16,13 +21,7 @@ Decode the license plate provided in $ARGUMENTS using the CarsXE Plate Decoder A
 
 2. If `plate` or `country` are missing, ask: "Please provide a plate number and country code (e.g., `/carsxe:plate 7XER187 US CA`)."
 
-3. Make an HTTP GET request:
-
-   ```
-   GET https://api.carsxe.com/v2/platedecoder?key=<CARSXE_API_KEY>&plate=<PLATE>&country=<COUNTRY>&source=claude_plugin[&state=<STATE>][&district=<DISTRICT>]
-   ```
-
-   Replace `<CARSXE_API_KEY>` with the value of the environment variable `CARSXE_API_KEY`.
+3. Call the CarsXE `decode_license_plate` tool with `plate`, `country`, and, if the user provided them, `state` and `district`.
 
 4. Present the results clearly:
    - Vehicle Make, Model, Year

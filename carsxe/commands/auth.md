@@ -1,36 +1,25 @@
-# CarsXE — Set & Validate API Key
+---
+description: Check that the CarsXE API key saved in the plugin settings works
+---
 
-Validate the API key provided in $ARGUMENTS using the CarsXE Auth API. If valid, set it as the `CARSXE_API_KEY` environment variable for the current session automatically — no manual `export` or `set` required.
+# CarsXE — Check API Key
+
+Check the CarsXE API key that the user saved in the plugin settings. Claude Code stores the key and sends it only to the CarsXE MCP server.
+
+Never ask for the key in chat, print it, or write it to a file. If $ARGUMENTS contains a key, do not use or repeat it. Tell the user to save it with the steps below.
 
 ## Steps
 
-1. Parse $ARGUMENTS to extract:
-   - `key` (required): the CarsXE API key string to validate
+1. Call the CarsXE `get_recalls_batch_status` tool with `batchId` set to `key-check`. This batch does not exist. The API checks the key before it looks for the batch, so this tests the key and is not billed.
 
-2. If no key is provided, ask: "Please provide your CarsXE API key (e.g., `/carsxe:auth YOUR_API_KEY`)."
+2. Read the result:
+   - "Batch not found" → the key works. Tell the user: "Your CarsXE API key works. You can now use all `/carsxe:*` commands."
+   - The key was not found, is disabled, or is missing → the key does not work. Go to step 3.
+   - The account is not active → show the message from the tool.
+   - The tool is not available → the server is not connected. Go to step 3.
+   - Anything else → show the message. Do not say that the key is valid or invalid.
 
-3. Make an HTTP GET request to validate the key:
-
-   ```
-   GET https://api.carsxe.com/v1/auth/validate?key=<KEY>&source=claude_plugin
-   ```
-
-4. Evaluate the response:
-   - If the response indicates the key is valid (e.g., `"valid": true` or a success status), proceed to step 5.
-   - If the response indicates the key is invalid or the request fails, tell the user: "The API key provided is invalid. Please check your key and try again." — do not set anything.
-
-5. Set `CARSXE_API_KEY` in the current session by running the appropriate shell command via the terminal tool:
-   - **Mac/Linux:** `export CARSXE_API_KEY=<KEY>`
-   - **Windows (cmd):** `set CARSXE_API_KEY=<KEY>`
-   - **Windows (PowerShell):** `$env:CARSXE_API_KEY="<KEY>"`
-
-   Detect the current platform and run the correct command automatically.
-
-6. Confirm success to the user:
-   > "Your CarsXE API key has been validated and set for this session. You can now use all `/carsxe:*` commands."
-
-## Notes
-
-- The key is never stored to disk — it is only set in the current shell session.
-- If the session ends, the key will need to be set again (or added to the shell profile by the user for persistence).
-- This command replaces any previously set `CARSXE_API_KEY` in the current session.
+3. Tell the user how to save the key:
+   1. Get an API key from the [CarsXE dashboard](https://api.carsxe.com/dashboard/developer).
+   2. Run `/plugin configure carsxe@carsxe` and paste the key in the **CarsXE API key** field.
+   3. Run `/reload-plugins`, then `/carsxe:auth` again.

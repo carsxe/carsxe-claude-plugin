@@ -1,3 +1,8 @@
+---
+description: Get the history report for a VIN
+argument-hint: "<VIN>"
+---
+
 # CarsXE — Vehicle History
 
 Retrieve the history report for a vehicle using the VIN provided in $ARGUMENTS.
@@ -6,11 +11,7 @@ Retrieve the history report for a vehicle using the VIN provided in $ARGUMENTS.
 
 1. Parse $ARGUMENTS to extract the VIN.
 2. If no VIN is provided, ask: "Please provide a VIN to look up the vehicle history."
-3. Make an HTTP GET request:
-   ```
-   GET https://api.carsxe.com/history?key=CARSXE_API_KEY&vin={VIN}&source=claude_plugin
-   ```
-   Replace `CARSXE_API_KEY` with the value of the environment variable `CARSXE_API_KEY`.
+3. Call the CarsXE `get_vehicle_history` tool with `vin`.
 4. Present the history report clearly:
    - Title history (states)
    - Accident / damage records

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "carsxe": {
+      "type": "http",
+      "url": "https://mcp.carsxe.com/mcp",
+      "headers": {
+        "X-API-Key": "${user_config.api_key}"
+      }
+    }
+  }
+}

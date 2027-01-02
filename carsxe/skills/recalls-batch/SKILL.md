@@ -5,24 +5,10 @@ description: Submit and retrieve bulk safety-recall checks for many VINs using t
 
 When the user wants bulk recall checks (many VINs, a fleet, a CSV, or a spreadsheet):
 
-1. **Submit** — POST at least one of `vins`, `csv`, or `csvUrl` (max 10,000 unique VINs):
-   ```
-   POST https://api.carsxe.com/v1/recalls-batch/submit?key={CARSXE_API_KEY}&source=claude_plugin
-   Content-Type: application/json
-   {"vins":["..."],"csv":"...","csvUrl":"...","webhookUrl":"..."}
-   ```
-   Include only provided fields. Return `batchId` and current `status`.
-2. **Status** — poll until `completed`, `partial`, or `failed` (every 30–60 seconds; full processing often takes 30–60 minutes unless all VINs are cached):
-   ```
-   GET https://api.carsxe.com/v1/recalls-batch/status?key={CARSXE_API_KEY}&batchId={BATCH_ID}&source=claude_plugin
-   ```
-3. **Results** (JSON) once complete:
-   ```
-   GET https://api.carsxe.com/v1/recalls-batch/results?key={CARSXE_API_KEY}&batchId={BATCH_ID}&source=claude_plugin
-   ```
-4. **Download** (CSV) if the user wants a file:
-   ```
-   GET https://api.carsxe.com/v1/recalls-batch/download?key={CARSXE_API_KEY}&batchId={BATCH_ID}&source=claude_plugin
-   ```
-5. For a single VIN use `/v1/recalls`. For year/make/model with no VIN use `/v1/recalls-ymm`.
-6. If the API key is missing, tell the user to set the `CARSXE_API_KEY` environment variable.
+1. **Submit** — send at least one of `vins`, `csv`, or `csvUrl` (max 10,000 unique VINs). Call the CarsXE `submit_recalls_batch` tool with only the fields that were provided: `vins`, `csv`, `csvUrl`, and `webhookUrl`.
+   Return `batchId` and current `status`.
+2. **Status** — poll until `completed`, `partial`, or `failed` (every 30–60 seconds; full processing often takes 30–60 minutes unless all VINs are cached). Call the CarsXE `get_recalls_batch_status` tool with `batchId`.
+3. **Results** once complete. Call the CarsXE `get_recalls_batch_results` tool with `batchId`.
+4. **Download** (CSV) if the user wants a file. Call the CarsXE `download_recalls_batch` tool with `batchId`.
+5. For a single VIN use the vehicle-recalls skill. For year/make/model with no VIN use the recalls-ymm skill.
+6. If the tool is not available or reports an API key problem, tell the user to run `/plugin configure carsxe@carsxe` and save their key there. Never ask for the key in chat.

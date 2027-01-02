@@ -1,3 +1,8 @@
+---
+description: List available years, makes, models, trims, or variants
+argument-hint: "[YEAR] [MAKE] [MODEL]"
+---
+
 # CarsXE — Year / Make / Model Options
 
 List years, makes, models, trims, or variants for cascading dropdowns using the CarsXE YMM Options API.
@@ -18,13 +23,7 @@ List years, makes, models, trims, or variants for cascading dropdowns using the 
    - `/carsxe:ymm-options 2023 Toyota Camry` → variants
    - `/carsxe:ymm-options dimension=variants year=2025 make=Lexus`
 
-2. Make an HTTP GET request. Include only the filters the user provided:
-
-   ```
-   GET https://api.carsxe.com/v1/ymm-options?key=<CARSXE_API_KEY>&source=claude_plugin[&dimension=<DIMENSION>][&year=<YEAR>][&make=<MAKE>][&model=<MODEL>][&trim=<TRIM>]
-   ```
-
-   Replace `<CARSXE_API_KEY>` with the value of the environment variable `CARSXE_API_KEY`.
+2. Call the CarsXE `get_ymm_options` tool with only the filters the user provided: `dimension`, `year`, `make`, `model`, and `trim`.
 
 3. When `dimension` is omitted, the API returns one inferred list:
 

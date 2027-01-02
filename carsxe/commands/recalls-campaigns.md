@@ -1,3 +1,8 @@
+---
+description: Look up manufacturer recall campaign codes
+argument-hint: "<MAKE> <CODE> [CODE...]"
+---
+
 # CarsXE — Recall Campaigns
 
 Look up manufacturer recall campaign codes (e.g. Volkswagen `37M2`) using the CarsXE Recall Campaigns API.
@@ -14,28 +19,15 @@ Look up manufacturer recall campaign codes (e.g. Volkswagen `37M2`) using the Ca
 
 2. If `make` or `code` are missing, ask: "Please provide a make and campaign code (e.g., `/carsxe:recalls-campaigns volkswagen 37M2`)."
 
-3. **One code** — make an HTTP GET request. URL-encode the values:
+3. **One code** — call the CarsXE `get_recall_campaign` tool with `make` and `code`.
 
-   ```
-   GET https://api.carsxe.com/v1/recalls-campaigns?key=<CARSXE_API_KEY>&make=<MAKE>&code=<CODE>&source=claude_plugin
-   ```
+   Present the campaign: code, recall class, description, NHTSA campaign number, component, models, model years, and confidence. A not-found message means that no campaign matches this make and code.
 
-   Present the campaign: code, recall class, description, NHTSA campaign number, component, models, model years, and confidence. A 404 means that no campaign matches this make and code.
+4. **Several codes** — call the CarsXE `get_recall_campaigns_bulk` tool with `make` and `codes` (a list).
 
-4. **Several codes** — make an HTTP **POST** request:
-   - **URL:** `https://api.carsxe.com/v1/recalls-campaigns/bulk?key=<CARSXE_API_KEY>&source=claude_plugin`
-   - **Headers:** `Content-Type: application/json`
-   - **Body (JSON):**
-     ```json
-     {
-       "make": "<MAKE>",
-       "codes": ["<CODE>", "..."]
-     }
-     ```
+   Present the `matched` campaigns, then list the `unmatched` codes. Campaign lookup must be enabled for the account.
 
-   Present the `matched` campaigns, then list the `unmatched` codes. A 404 here means that campaign lookup is not enabled for the account.
-
-5. Replace `<CARSXE_API_KEY>` with the value of the environment variable `CARSXE_API_KEY`. Handle errors gracefully (invalid make or code, insufficient credits, auth error).
+5. Handle errors gracefully (invalid make or code, insufficient credits, auth error).
 
 ## Notes
 

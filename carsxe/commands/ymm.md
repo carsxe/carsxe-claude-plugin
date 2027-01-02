@@ -1,3 +1,8 @@
+---
+description: Look up vehicle data by year, make, and model
+argument-hint: "<YEAR> <MAKE> <MODEL> [TRIM]"
+---
+
 # CarsXE — Year / Make / Model Lookup
 
 Look up vehicle data by Year, Make, and Model using the CarsXE YMM API.
@@ -14,13 +19,7 @@ Look up vehicle data by Year, Make, and Model using the CarsXE YMM API.
 
 2. If `year`, `make`, or `model` are missing, ask: "Please provide year, make, and model (e.g., `/carsxe:ymm 2020 Toyota Camry`)."
 
-3. Make an HTTP GET request:
-
-   ```
-   GET https://api.carsxe.com/v1/ymm?key=<CARSXE_API_KEY>&year=<YEAR>&make=<MAKE>&model=<MODEL>&source=claude_plugin[&trim=<TRIM>]
-   ```
-
-   Replace `<CARSXE_API_KEY>` with the value of the environment variable `CARSXE_API_KEY`. Only include `trim` if the user specified it.
+3. Call the CarsXE `get_year_make_model` tool with `year`, `make`, `model`, and `trim` if the user specified it.
 
 4. Present the results in a clean format:
    - Available trims (if not specified)

@@ -1,3 +1,8 @@
+---
+description: Assess a vehicle as loan collateral
+argument-hint: "<VIN> <MILEAGE> <ZIP> [LOAN_TERM_MONTHS]"
+---
+
 # CarsXE — Collateral Score
 
 Assess a vehicle as loan collateral using the CarsXE Collateral Score API.
@@ -14,19 +19,7 @@ Assess a vehicle as loan collateral using the CarsXE Collateral Score API.
 
 2. If `vin`, `mileage`, or `zip` are missing, ask: "Please provide a VIN, mileage, and ZIP code (e.g., `/carsxe:collateral-score 3TMKB5FNXRM012539 42000 20878`)."
 
-3. Make an HTTP **POST** request:
-   - **URL:** `https://api.carsxe.com/v1/vehicle/collateral-score?key=<CARSXE_API_KEY>&source=claude_plugin`
-   - **Headers:** `Content-Type: application/json`
-   - **Body (JSON):** include `loan_term_months` only if it was provided. `zip` is a string.
-     ```json
-     {
-       "vin": "<VIN>",
-       "mileage": 42000,
-       "zip": "<ZIP>",
-       "loan_term_months": 48
-     }
-     ```
-     Replace `<CARSXE_API_KEY>` with the value of the environment variable `CARSXE_API_KEY`.
+3. Call the CarsXE `get_collateral_score` tool with `vin`, `mileage`, `zip` (a string), and optional `loan_term_months`.
 
 4. Present the results clearly:
    - `lending_recommendation`: risk tier (A lowest risk to D highest), suggested maximum LTV, whether manual review is recommended, and the rationale
@@ -38,9 +31,9 @@ Assess a vehicle as loan collateral using the CarsXE Collateral Score API.
    A null flag means that its source was not available, not that the vehicle is clean.
 
 5. Handle errors gracefully:
-   - 404 → no market value exists for the VIN, or Collateral Score is not enabled for the account. Show the message.
-   - 502 or 504 → retry only if the body has `retryable: true`, after the `Retry-After` time.
-   - Auth error → remind the user to set the `CARSXE_API_KEY` environment variable.
+   - Not found → no market value exists for the VIN, or Collateral Score is not enabled for the account. Show the message.
+   - Temporary failure → retry only if the tool says that the same request may succeed later.
+   - Auth error → tell the user to run `/plugin configure carsxe@carsxe`. Never ask for the key in chat.
 
 ## Notes
 

@@ -8,7 +8,7 @@ Access the full suite of [CarsXE](https://carsxe.com) vehicle data APIs directly
 
 | Command                                    | Description                               |
 | ------------------------------------------ | ----------------------------------------- |
-| `/carsxe:auth <API_KEY>`                   | Validate and set your CarsXE API key      |
+| `/carsxe:auth`                             | Check that your saved API key works       |
 | `/carsxe:specs <VIN>`                      | Decode a VIN — full vehicle specs ([Vehicle Specifications](https://carsxe.com/vehicle-specifications)) |
 | `/carsxe:plate <PLATE> <COUNTRY> [STATE]`  | Look up vehicle from license plate ([Vehicle Plate Decoder](https://carsxe.com/vehicle-plate-decoder)) |
 | `/carsxe:value <VIN> [STATE] [MILEAGE] [CONDITION]` | Get current market value ([Vehicle Market Value](https://carsxe.com/vehicle-market-value)) |
@@ -44,24 +44,44 @@ All commands also have corresponding **skills** that Claude auto-invokes based o
 **Step 2: Install the plugin**
 
 ```bash
-/plugin install carsxe
+/plugin install carsxe@carsxe
+```
+
+In Claude Code 2.1.275 or later, you can do both steps at once:
+
+```bash
+/plugin install carsxe --marketplace carsxe/carsxe-claude-plugin
 ```
 
 ## Setup
 
 ### 1. Get your CarsXE API key
 
-Sign up at [carsxe.com](https://carsxe.com) and grab your API key.
+Sign up at [carsxe.com](https://carsxe.com) and get your API key from the [dashboard](https://api.carsxe.com/dashboard/developer).
 
-### 2. Set your API key
+### 2. Save your API key
 
-Get your API key from [Here](https://api.carsxe.com/dashboard/developer).
-
-Run the auth command — it validates your key against the CarsXE API and sets it for the current session automatically:
+Claude Code asks for the key when you enable the plugin. To add or change it later, run this command and fill in the **CarsXE API key** field:
 
 ```
-/carsxe:auth your_api_key_here
+/plugin configure carsxe@carsxe
 ```
+
+Do not paste your key in the chat. Then check that it works:
+
+```
+/carsxe:auth
+```
+
+### How your key and data are used
+
+The plugin connects to the CarsXE MCP server at `https://mcp.carsxe.com/mcp`. Claude Code keeps your key as a sensitive setting and sends it only to that server, in the `X-API-Key` header. The server also gets the details of each lookup, such as a VIN, a license plate, or an image URL. The plugin does not read environment variables or files to find your key.
+
+Privacy: [Privacy Policy](https://carsxe.com/privacy-policy)
+
+### Updating from 2.1.0 or earlier
+
+Older versions got the key from `/carsxe:auth <key>` or your shell. Those ways no longer work. Save your key once with `/plugin configure carsxe@carsxe`.
 
 ## Usage Examples
 

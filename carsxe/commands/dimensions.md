@@ -1,3 +1,8 @@
+---
+description: Get vehicle measurements, parking category, and weight class
+argument-hint: "<VIN> | <PLATE> <STATE> | <YEAR> <MAKE> <MODEL> <TRIM>"
+---
+
 # CarsXE — Vehicle Dimensions
 
 Get a vehicle's measurements, parking category, and weight class using the CarsXE Vehicle Dimensions API.
@@ -16,15 +21,7 @@ Get a vehicle's measurements, parking category, and weight class using the CarsX
 
 2. If no complete set is provided, ask: "Please provide a VIN, a US plate and state, or year, make, model, and trim (e.g., `/carsxe:dimensions 3TMKB5FNXRM012539`)."
 
-3. Make one HTTP GET request with the set the user provided. URL-encode the values, and do not mix sets:
-
-   ```
-   GET https://api.carsxe.com/v1/vehicle/dimensions?key=<CARSXE_API_KEY>&vin=<VIN>&source=claude_plugin
-   GET https://api.carsxe.com/v1/vehicle/dimensions?key=<CARSXE_API_KEY>&plate=<PLATE>&state=<STATE>&source=claude_plugin
-   GET https://api.carsxe.com/v1/vehicle/dimensions?key=<CARSXE_API_KEY>&year=<YEAR>&make=<MAKE>&model=<MODEL>&trim=<TRIM>&source=claude_plugin
-   ```
-
-   Replace `<CARSXE_API_KEY>` with the value of the environment variable `CARSXE_API_KEY`.
+3. Call the CarsXE `get_vehicle_dimensions` tool with only the set the user provided: `vin`; or `plate` and `state`; or `year`, `make`, `model`, and `trim`.
 
 4. Present the results clearly:
    - Vehicle (year, make, model, trim)
@@ -35,10 +32,10 @@ Get a vehicle's measurements, parking category, and weight class using the CarsX
    A null value or `unknown` means the measurement is not known. Do not guess it.
 
 5. Handle errors gracefully:
-   - 409 → the trim matches several styles. Show `trim_options` and ask the user which one to retry with.
-   - 404 → no match for the vehicle or plate, or no dimensions for the VIN. Suggest year, make, model, and trim.
-   - 403 → vehicle dimensions are not enabled for the account.
-   - Auth error → remind the user to set the `CARSXE_API_KEY` environment variable.
+   - Ambiguous trim → the trim matches several styles. Show the trims that the tool lists and ask the user which one to retry with.
+   - Not found → no match for the vehicle or plate, or no dimensions for the VIN. Suggest year, make, model, and trim.
+   - Not enabled → vehicle dimensions are not enabled for the account.
+   - Auth error → tell the user to run `/plugin configure carsxe@carsxe`. Never ask for the key in chat.
 
 ## Notes
 

@@ -9,7 +9,6 @@
   "homepage": "https://carsxe.com",
   "license": "MIT",
   "repository": "https://github.com/carsxe/carsxe-claude-plugin",
-  "category": "automotive",
   "keywords": [
     "automotive",
     "vehicle",
@@ -36,5 +35,14 @@
     "vehicle-classification",
     "recall-campaigns",
     "collateral-score"
-  ]
+  ],
+  "userConfig": {
+    "api_key": {
+      "type": "string",
+      "title": "CarsXE API key",
+      "description": "Your API key from https://api.carsxe.com/dashboard/developer. It is sent only to the CarsXE MCP server.",
+      "sensitive": true,
+      "required": true
+    }
+  }
 }

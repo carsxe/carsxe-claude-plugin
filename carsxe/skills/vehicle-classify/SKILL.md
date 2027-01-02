@@ -5,16 +5,8 @@ description: Classify a vehicle by size, parking category, and weight class from
 
 When the user shares a photo of a vehicle with a US license plate and wants its size, parking category, or weight class:
 
-1. Make an HTTP **POST** request (costs 9 credits):
-   - **URL:** `https://api.carsxe.com/v1/vehicle/classify?key={CARSXE_API_KEY}&source=claude_plugin`
-   - **Headers:** `Content-Type: application/json`
-   - **Body:**
-     ```json
-     {
-       "upload_url": "{IMAGE_URL}"
-     }
-     ```
+1. Call the CarsXE `classify_vehicle_from_image` tool with `imageUrl` (costs 9 credits).
 2. Present the vehicle, body style, parking category, weight class, and measurements (inches, lbs). Null or `unknown` means not known; do not guess.
-3. On a 422 the photo does not show exactly one readable US plate. Suggest a clearer photo of one plate.
+3. If the photo does not show exactly one readable US plate, suggest a clearer photo of one plate.
 4. If the user only wants the plate number, use the plate-image-recognition skill. If they already have a VIN or plate, use the vehicle-dimensions skill.
-5. If the API key is missing, tell the user to set the `CARSXE_API_KEY` environment variable.
+5. If the tool is not available or reports an API key problem, tell the user to run `/plugin configure carsxe@carsxe` and save their key there. Never ask for the key in chat.

@@ -1,3 +1,8 @@
+---
+description: Find photos of a vehicle by make and model
+argument-hint: "<MAKE> <MODEL> [YEAR]"
+---
+
 # CarsXE — Vehicle Images
 
 Retrieve images for a vehicle using the CarsXE Images API.
@@ -20,13 +25,7 @@ Retrieve images for a vehicle using the CarsXE Images API.
 
 2. If `make` or `model` are missing, ask the user to provide them.
 
-3. Make an HTTP GET request:
-
-   ```
-   GET https://api.carsxe.com/images?key=<CARSXE_API_KEY>&make=<MAKE>&model=<MODEL>&source=claude_plugin[&year=<YEAR>][&trim=<TRIM>][&color=<COLOR>][&transparent=<TRANSPARENT>][&angle=<ANGLE>][&photoType=<PHOTOTYPE>][&size=<SIZE>][&license=<LICENSE>]
-   ```
-
-   Replace `<CARSXE_API_KEY>` with the value of the environment variable `CARSXE_API_KEY`. Only include optional parameters if the user specified them.
+3. Call the CarsXE `get_vehicle_images` tool with `make`, `model`, and any of `year`, `trim`, `color`, `transparent`, `angle`, `photoType`, `size`, and `license` that the user specified.
 
 4. Present the results:
    - List all returned image URLs

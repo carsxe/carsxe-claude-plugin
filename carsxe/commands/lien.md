@@ -1,3 +1,8 @@
+---
+description: Check a VIN for liens and theft records
+argument-hint: "<VIN>"
+---
+
 # CarsXE — Lien & Theft Check
 
 Check for active liens and theft records on a vehicle using the VIN provided in $ARGUMENTS.
@@ -6,11 +11,7 @@ Check for active liens and theft records on a vehicle using the VIN provided in 
 
 1. Parse $ARGUMENTS to extract the VIN (required).
 2. If no VIN is provided, ask: "Please provide a VIN to check for liens and theft records (e.g., `/carsxe:lien WBAFR7C57CC811956`)."
-3. Make an HTTP GET request:
-   ```
-   GET https://api.carsxe.com/v1/lien-theft?key=<CARSXE_API_KEY>&vin=<VIN>&source=claude_plugin
-   ```
-   Replace `<CARSXE_API_KEY>` with the value of the environment variable `CARSXE_API_KEY`.
+3. Call the CarsXE `check_lien_and_theft` tool with `vin`.
 4. Present the results clearly:
    - Active lien status (yes/no)
    - Lien holder details if applicable

@@ -9,14 +9,10 @@ When the user asks about a vehicle's price, worth, or market value and has a VIN
    - `state` — US state code (e.g., `CA`, `TX`) for regional pricing
    - `mileage` — current mileage to adjust the value
    - `condition` — vehicle condition: `excellent`, `clean`, `average`, or `rough`
-2. Call the CarsXE Market Value API:
-   ```
-   GET https://api.carsxe.com/v2/marketvalue?key={CARSXE_API_KEY}&vin={VIN}&source=claude_plugin
-   ```
-   Append `&state=<STATE>`, `&mileage=<MILEAGE>`, and/or `&condition=<CONDITION>` if provided.
+2. Call the CarsXE `get_market_value` tool with `vin`, and `state`, `mileage`, and `condition` if provided.
 3. Present the estimated market value clearly, including:
    - Current value estimate
    - Low / average / high range if available
    - Historical trend if available
 4. Provide helpful context (e.g., whether the value is strong for its age/mileage if that info is available).
-5. If the API key is missing, tell the user to set the `CARSXE_API_KEY` environment variable.
+5. If the tool is not available or reports an API key problem, tell the user to run `/plugin configure carsxe@carsxe` and save their key there. Never ask for the key in chat.

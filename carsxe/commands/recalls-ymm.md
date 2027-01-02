@@ -1,3 +1,8 @@
+---
+description: Check recalls by year, make, and model (no VIN)
+argument-hint: "<YEAR> <MAKE> <MODEL>"
+---
+
 # CarsXE — Recalls by Year / Make / Model
 
 Check safety recalls for a model line using year, make, and model — no VIN required.
@@ -13,13 +18,7 @@ Check safety recalls for a model line using year, make, and model — no VIN req
 
 2. If `year`, `make`, or `model` are missing, ask: "Please provide year, make, and model (e.g., `/carsxe:recalls-ymm 2023 Toyota Camry`)."
 
-3. Make an HTTP GET request:
-
-   ```
-   GET https://api.carsxe.com/v1/recalls-ymm?key=<CARSXE_API_KEY>&year=<YEAR>&make=<MAKE>&model=<MODEL>&source=claude_plugin
-   ```
-
-   Replace `<CARSXE_API_KEY>` with the value of the environment variable `CARSXE_API_KEY`.
+3. Call the CarsXE `get_recalls_by_ymm` tool with `year`, `make`, and `model`.
 
 4. Present recall information clearly:
    - Year, make, and model (normalized)

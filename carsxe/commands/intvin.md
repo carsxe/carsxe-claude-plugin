@@ -1,3 +1,8 @@
+---
+description: Decode an international (non-US) VIN
+argument-hint: "<VIN>"
+---
+
 # CarsXE — International VIN Decoder
 
 Decode an international VIN provided in $ARGUMENTS using the CarsXE International VIN Decoder API.
@@ -6,11 +11,7 @@ Decode an international VIN provided in $ARGUMENTS using the CarsXE Internationa
 
 1. Parse $ARGUMENTS to extract the VIN (required).
 2. If no VIN is provided, ask: "Please provide an international VIN to decode (e.g., `/carsxe:intvin WF0MXXGBWM8R43240`)."
-3. Make an HTTP GET request:
-   ```
-   GET https://api.carsxe.com/v1/international-vin-decoder?key=<CARSXE_API_KEY>&vin=<VIN>&source=claude_plugin
-   ```
-   Replace `<CARSXE_API_KEY>` with the value of the environment variable `CARSXE_API_KEY`.
+3. Call the CarsXE `decode_international_vin` tool with `vin`.
 4. Present the decoded information:
    - Country of manufacture
    - Make, Model, Year

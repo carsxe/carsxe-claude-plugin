@@ -9,7 +9,9 @@ Markdown-based Claude Code plugin. No build step. Files are command/skill defini
 ```
 .claude-plugin/marketplace.json   # Marketplace metadata
 carsxe/
-  .claude-plugin/plugin.json      # Plugin manifest
+  .claude-plugin/plugin.json      # Plugin manifest, with the API key option
+  .claude-plugin/icon.png         # Plugin icon
+  .mcp.json                       # CarsXE MCP server
   commands/                       # 22 explicit slash commands (*.md)
   skills/                         # 21 auto-invoked skills (*/SKILL.md)
   unreleased/                     # Not loaded by Claude Code, so users do not see it
@@ -17,54 +19,52 @@ carsxe/
 
 ## Adding a Command
 
-1. Create `carsxe/commands/<name>.md`
-2. Follow existing command pattern: API URL, method, params, response format, error handling
-3. Always include `key=$CARSXE_API_KEY&source=claude_plugin` in query params
+1. Create `carsxe/commands/<name>.md` with a `description` in the YAML frontmatter
+2. Follow existing command pattern: params, the MCP tool to call, response format, error handling
+3. Write the tool name as "the CarsXE `<tool_name>` tool". CI uses this text to find it
 
 ## Adding a Skill
 
 1. Create `carsxe/skills/<name>/SKILL.md`
 2. Add YAML frontmatter with `name` and `description` (description drives auto-invocation trigger)
-3. Follow existing skill pattern
+3. Follow existing skill pattern, and name the tool in the same way
 
 ## API
 
-**Base URL:** `https://api.carsxe.com`
+All requests go through the CarsXE MCP server, `https://mcp.carsxe.com/mcp` (`carsxe/.mcp.json`). Its source is `integrations/mcp-server` in the mono repo. Never tell Claude to call the REST API directly.
 
-**Auth:** `CARSXE_API_KEY` env var — set via `/carsxe:auth <KEY>`, session-scoped, not persisted
+**Auth:** the user saves the key in the `api_key` option (`userConfig` in `plugin.json`, `sensitive: true`). `.mcp.json` sends it as the `X-API-Key` header. Never read the key from the environment or a file, and never ask for it in chat. Anthropic's plugin directory refuses plugins that do.
 
-**Required params on every request:** `key=<CARSXE_API_KEY>&source=claude_plugin`
+`plugin.json` must only have fields from the [plugins reference](https://code.claude.com/docs/en/plugins-reference). Marketplace fields, such as `category`, go in `marketplace.json`.
 
-| Command | Endpoint | Method |
-|---------|----------|--------|
-| auth | `/v1/auth/validate` | GET |
-| specs | `/specs` | GET |
-| plate | `/v2/platedecoder` | GET |
-| value | `/v2/marketvalue` | GET |
-| history | `/history` | GET |
-| images | `/images` | GET |
-| recalls | `/v1/recalls` | GET |
-| recalls-ymm | `/v1/recalls-ymm` | GET |
-| recalls-batch | `/v1/recalls-batch/submit` | POST (JSON body) |
-| recalls-batch | `/v1/recalls-batch/status\|results\|download` | GET |
-| intvin | `/v1/international-vin-decoder` | GET |
-| ocr | `/v1/vinocr` | POST (JSON body) |
-| lien | `/v1/lien-theft` | GET |
-| plateocr | `/platerecognition` | POST (JSON body) |
-| ymm | `/v1/ymm` | GET |
-| ymm-options | `/v1/ymm-options` | GET |
-| obd | `/obdcodesdecoder` | GET |
-| tco | `/v1/vehicle/tco` | GET |
-| dimensions | `/v1/vehicle/dimensions` | GET |
-| classify | `/v1/vehicle/classify` | POST (JSON body) |
-| recalls-campaigns | `/v1/recalls-campaigns` | GET |
-| recalls-campaigns | `/v1/recalls-campaigns/bulk` | POST (JSON body) |
-| collateral-score | `/v1/vehicle/collateral-score` | POST (JSON body) |
-| collateral-score-batch | `/v1/vehicle/collateral-score/batch` | POST (JSON body), GET |
+| Command | MCP tools |
+|---------|-----------|
+| auth | `get_recalls_batch_status` |
+| specs | `get_vehicle_specs` |
+| plate | `decode_license_plate` |
+| value | `get_market_value` |
+| history | `get_vehicle_history` |
+| images | `get_vehicle_images` |
+| recalls | `get_vehicle_recalls` |
+| recalls-ymm | `get_recalls_by_ymm` |
+| recalls-batch | `submit_recalls_batch`, `get_recalls_batch_status`, `get_recalls_batch_results`, `download_recalls_batch` |
+| intvin | `decode_international_vin` |
+| ocr | `extract_vin_from_image` |
+| lien | `check_lien_and_theft` |
+| plateocr | `read_license_plate_from_image` |
+| ymm | `get_year_make_model` |
+| ymm-options | `get_ymm_options` |
+| obd | `decode_obd_code` |
+| tco | `get_vehicle_tco` |
+| dimensions | `get_vehicle_dimensions` |
+| classify | `classify_vehicle_from_image` |
+| recalls-campaigns | `get_recall_campaign`, `get_recall_campaigns_bulk` |
+| collateral-score | `get_collateral_score` |
+| collateral-score-batch | `submit_collateral_score_batch`, `get_collateral_score_batch` |
 
 ## Unreleased
 
-`carsxe/unreleased/` has the VIN Watchlist command and skill. Watchlist is off in production, so its endpoints return 404. Claude Code only loads `commands/` and `skills/`, so users do not see these files.
+`carsxe/unreleased/` has the VIN Watchlist command and skill. Watchlist is off in production, so its MCP tools are hidden. Claude Code only loads `commands/` and `skills/`, so users do not see these files.
 
 To test them before the release, move them in a local copy and load it with `claude --plugin-dir <copy>/carsxe`.
 
@@ -84,7 +84,7 @@ Version lives in two places — keep in sync:
 
 ## Testing
 
-In the mono repo, CI checks that every API endpoint has a command and a skill, and that every request has `key` and `source=claude_plugin`. No tests call the API. Validate manually:
+In the mono repo, CI checks that every API endpoint has a command and a skill, that every MCP tool they name exists, and that no file reads the API key or calls the REST API directly. No tests call the API. Validate manually:
 1. Install plugin locally via marketplace
-2. Run `/carsxe:auth <KEY>` to authenticate
+2. Save a key with `/plugin configure carsxe@carsxe`, then run `/carsxe:auth`
 3. Test affected commands with real API calls

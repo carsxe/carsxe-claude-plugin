@@ -1,3 +1,8 @@
+---
+description: Decode an OBD diagnostic trouble code
+argument-hint: "<CODE>"
+---
+
 # CarsXE — OBD Code Decoder
 
 Decode an OBD diagnostic trouble code (DTC) provided in $ARGUMENTS using the CarsXE OBD Codes Decoder API.
@@ -9,13 +14,7 @@ Decode an OBD diagnostic trouble code (DTC) provided in $ARGUMENTS using the Car
 
 2. If no code is provided, ask: "Please provide an OBD code to decode (e.g., `/carsxe:obd P0300`)."
 
-3. Make an HTTP GET request:
-
-   ```
-   GET https://api.carsxe.com/obdcodesdecoder?key=<CARSXE_API_KEY>&code=<CODE>&source=claude_plugin
-   ```
-
-   Replace `<CARSXE_API_KEY>` with the value of the environment variable `CARSXE_API_KEY`.
+3. Call the CarsXE `decode_obd_code` tool with `code`.
 
 4. Present the decoded information clearly:
    - Code (e.g., P0300)

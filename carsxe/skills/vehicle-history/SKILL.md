@@ -5,10 +5,7 @@ description: Retrieve a vehicle history report from a VIN using the CarsXE API. 
 
 When the user asks about a vehicle's history, past accidents, or title status:
 
-1. Call the CarsXE History API:
-   ```
-   GET https://api.carsxe.com/history?key={CARSXE_API_KEY}&vin={VIN}&source=claude_plugin
-   ```
+1. Call the CarsXE `get_vehicle_history` tool with `vin`.
 2. Summarize the history report:
    - Title history (states)
    - Accident / damage records
@@ -16,4 +13,4 @@ When the user asks about a vehicle's history, past accidents, or title status:
    - Odometer history
    - Theft records
 3. Clearly highlight any red flags (salvage title, accidents, odometer rollback).
-4. If the API key is missing, tell the user to set the `CARSXE_API_KEY` environment variable.
+4. If the tool is not available or reports an API key problem, tell the user to run `/plugin configure carsxe@carsxe` and save their key there. Never ask for the key in chat.
